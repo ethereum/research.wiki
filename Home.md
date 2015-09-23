@@ -5,7 +5,9 @@
 
 _*_ Change req'd for stake-based consensus protocol
 
-### Complete (w/audits)
+## Secure Decentralised Generalised Transaction Ledger
+
+### Complete (includes audits)
 - block headers (encapsulation of the state of canonical chain)
 - transactions (interface for calling EVM and xfer of value)
 - state database (encapsulation of state)
@@ -18,13 +20,15 @@ _*_ Change req'd for stake-based consensus protocol
 
 
 ### Work in Progress
-- transaction processing w/stake-based proofing
 - state database pruning
-- ?
+- transaction processing w/stake-based proofing
 - network improvements (robustness, context)
 
 
-### Known Limitations / Issues (require metrics, suitable models, and/or proofs)
+### Known Limitations (sub-optimal and/or require metrics, suitable models, and/or proofs)
 - optimal gas price (bootstrapped value; currently 50 gwei)
 - dynamic gas price (current clients have static floor)
-- optimal target-gas limit (3.14m seems 
+- optimal target-gas limit
+- dynamic target-gas limit
+- timestamp mechanic (stability; connected to timestamp)
+- difficulty adjustment (stability; connected to timestamp)
