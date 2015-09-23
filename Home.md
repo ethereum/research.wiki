@@ -28,7 +28,8 @@
 - RANDAO
 
 
-### Known Limitations (sub-optimal and/or require metrics, suitable models, and/or proofs)
+### Known Limitations
+#### sub-optimal and/or require metrics, suitable models, and/or proofs
 - optimal gas price (bootstrapped value; currently 50 gwei)
 - dynamic gas price (current clients have static floor)
 - optimal target-gas limit
