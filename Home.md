@@ -33,5 +33,5 @@
 - dynamic gas price (current clients have static floor)
 - optimal target-gas limit
 - dynamic target-gas limit
-- timestamp mechanic (stability; connected to timestamp)
-- difficulty adjustment (stability; connected to timestamp)
+- timestamp mechanic (robustness; connected to difficulty)
+- difficulty adjustment (robustness; connected to timestamp)
