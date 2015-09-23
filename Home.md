@@ -5,7 +5,7 @@
 
 ## Ethereum Blockchain
 
-### Complete (includes audits)
+### Complete, Audited
 - block headers (encapsulation of the state of canonical chain)
 - transactions (interface for calling EVM and xfer of value)
 - state database (encapsulation of state)
@@ -17,6 +17,8 @@
 - block & transaction relay and synchronization (wireline protocol) 
 - ethash proof of work (BFT consensus protocol)
 - p2p network (connectivity)
+
+### Pending Audit
 
 
 ### Work in Progress
