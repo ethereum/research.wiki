@@ -3,9 +3,7 @@
     - security auditor
 
 
-_*_ Change req'd for stake-based consensus protocol
-
-## Secure Decentralised Generalised Transaction Ledger
+## Ethereum Blockchain
 
 ### Complete (includes audits)
 - block headers (encapsulation of the state of canonical chain)
