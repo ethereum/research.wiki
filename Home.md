@@ -15,6 +15,7 @@ _*_ Change req'd for stake-based consensus protocol
  - execution limited by available gas provision
  - recursion limited to 1024
  - floating gas price (execCost = gasPrice * codeCost)
+- modified GHOST protocol and implementation (uncle blocks)
 - block & transaction relay and synchronization (wireline protocol) 
 - p2p network (connectivity)
 
