@@ -17,6 +17,7 @@ _*_ Change req'd for stake-based consensus protocol
  - floating gas price (execCost = gasPrice * codeCost)
 - modified GHOST protocol and implementation (uncle blocks)
 - block & transaction relay and synchronization (wireline protocol) 
+- ethash proof of work (BFT consensus protocol)
 - p2p network (connectivity)
 
 
@@ -24,6 +25,7 @@ _*_ Change req'd for stake-based consensus protocol
 - state database pruning
 - transaction processing w/stake-based proofing
 - network improvements (robustness, context)
+- RANDAO
 
 
 ### Known Limitations (sub-optimal and/or require metrics, suitable models, and/or proofs)
