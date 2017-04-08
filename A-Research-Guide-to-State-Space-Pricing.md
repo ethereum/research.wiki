@@ -22,4 +22,30 @@ The above roughly outlines the way that Ethereum currently charges for storage. 
 
 ### Solution paths
 
-<TODO>
+#### Increasing gas costs
+
+One way to reduce the disparity between private cost (ie. gas cost) and social cost (ie. burden on present and future nodes) of storage is to simply increase the gas cost of storage-filling opcodes and increase storage-clearing refunds. Here is a one proposal:
+
+* SSTORE now costs 55000 gas (up from 20000) for filling a new storage slot
+* SSTORE clearing refunds increased to 50000 (up from 15000)
+* The CREATE opcode now costs 100000 gas (up from 32000). Contract creation transactions now cost 121000 gas.
+* When a contract is created, gas charged per byte of code is increased from 200 to 600.
+* When a new account is created with a call, the gas charged is increased from 25000 to 85000.
+* When a regular transaction creates a new account, the gas charged is increased from 21000 to 106000.
+* SELFDESTRUCT refunds are increased from 24000 to 85000, plus 500 per byte of contract code.
+
+Together with such a proposal, the gas limit would be increased, perhaps to 6-8 million, so that mean transaction capacity remains unchanged.
+
+This solves problem 1 above, and mitigates problem 2, but does nothing about the other problems.
+
+#### Simple rent
+
+Another popular category of proposal is the idea of "storage rent". The idea is simple: every account is charged X wei (10^-18 ether) per block per byte that it consumes in the state. If an account has less wei than the amount needed to pay for N blocks (say, N = 144), then anyone can "poke" the account and delete it from storage, and claim N blocks' worth of rent as a bounty.
+
+Implementing the above literally would be impractical, as one cannot go through every account in the state and decrement its balance every block without extremely high overhead. Here is a more practical proposal for implementing rent:
+
+* All newly created accounts now store six data fields: [nonce, balance, code, storage_root, last_block_accessed, storage_slot_count]
+* When any account is touched, the following steps happen in order:
+
+1. If it is an old-style account, it is automatically converted into a new-style account, with last_block_accessed set to FORK_BLKNUM (the block number when rent is turned on) and its storage_slot_count set to the number of storage slots.
+2. Let `total_bytes = 128 + len(account code) + 64 * len(total storage slots)`. Subtract `(current block number - 
