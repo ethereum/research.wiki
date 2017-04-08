@@ -40,12 +40,17 @@ This solves problem 1 above, and mitigates problem 2, but does nothing about the
 
 #### Simple rent
 
-Another popular category of proposal is the idea of "storage rent". The idea is simple: every account is charged X wei (10^-18 ether) per block per byte that it consumes in the state. If an account has less wei than the amount needed to pay for N blocks (say, N = 144), then anyone can "poke" the account and delete it from storage, and claim N blocks' worth of rent as a bounty.
+Another popular category of proposal is the idea of "storage rent". The idea is simple: every account is charged X wei (10^-18 ether) per block per byte that it consumes in the state. If an account has less wei than the amount needed to pay for N blocks (say, N = 500), then anyone can "poke" the account and delete it from storage, and claim N blocks' worth of rent as a bounty.
 
 Implementing the above literally would be impractical, as one cannot go through every account in the state and decrement its balance every block without extremely high overhead. Here is a more practical proposal for implementing rent:
 
 * All newly created accounts now store six data fields: [nonce, balance, code, storage_root, last_block_accessed, storage_slot_count]
+* As part of the state, store a mapping `TOTRENT: {block_number: total_rent_fee}`. Every block, set `M[current_block_number] = TOTRENT[current_block_number - 1] + rent_fee_for_this_block`, where the fee for the current block may be computed according to an arbitrary formula. Essentially, TOTRENT stores a "running sum" for the total rent fee, and `TOTRENT[b2] - TOTRENT[b1]` can be used to compute the rent per byte to be paid between blocks b1 and b2.
 * When any account is touched, the following steps happen in order:
 
 1. If it is an old-style account, it is automatically converted into a new-style account, with last_block_accessed set to FORK_BLKNUM (the block number when rent is turned on) and its storage_slot_count set to the number of storage slots.
-2. Let `total_bytes = 128 + len(account code) + 64 * len(total storage slots)`. Subtract `(current block number - 
+2. Let `total_bytes = 128 + len(account.code) + 64 * len(account.storage_slot_count)`. Subtract `(TOTRENT[current block number] - TOTRENT[acct.last_block_accessed]) * total_bytes` from the account balance. If the remaining balance is less than `500 * (TOTRENT[current block number] - TOTRENT[current block number - 1])`, delete the account and send the remaining balance to the caller.
+3. Set `acct.last_block_accessed` to equal the current block number.
+4. If the operation changed the number of storage slots, adjust the storage slot count appropriately.
+
+This solves problems (1), (2) and (3) above, and also solves (5), as storage rent costs are burned, and not given to miners, so miners have no special incentives to seek storage-filling-heavy transactions. With a cleverly set rent pricing policy, it can also solve (4). However, it does this at great expense to the developer experience: the fundamental guarantee that once something is in the state it stays in the state is now gone, and contract developers suddenly have to deal with a large number of new corner cases. Software library developers have to become economists, coming up with pricing schemes for their libraries to ensure that they can pay for their ongoing rent under as wide a set of conditions as possible.
