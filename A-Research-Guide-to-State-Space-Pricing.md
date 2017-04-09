@@ -1,3 +1,5 @@
+THIS IS A DRAFT!!!1!
+
 ### Definitions and Background
 
 * The **state** is the set of "current" information that Ethereum nodes need to keep track of, that might influence the results of future transactions and code execution. In Ethereum, the state includes: (i) account balances, (ii) contract storage, (iii) contract code, (iv) various auxiliary information such as nonces, and (v) the last 256 blocks (as these can be accesses using the BLOCKHASH opcode).
@@ -53,4 +55,40 @@ Implementing the above literally would be impractical, as one cannot go through 
 3. Set `acct.last_block_accessed` to equal the current block number.
 4. If the operation changed the number of storage slots, adjust the storage slot count appropriately.
 
-This solves problems (1), (2) and (3) above, and also solves (5), as storage rent costs are burned, and not given to miners, so miners have no special incentives to seek storage-filling-heavy transactions. With a cleverly set rent pricing policy, it can also solve (4). However, it does this at great expense to the developer experience: the fundamental guarantee that once something is in the state it stays in the state is now gone, and contract developers suddenly have to deal with a large number of new corner cases. Software library developers have to become economists, coming up with pricing schemes for their libraries to ensure that they can pay for their ongoing rent under as wide a set of conditions as possible.
+This solves problems (1), (2) and (3) above, and also solves (5), as storage rent costs are burned, and not given to miners, so miners have no special incentives to seek storage-filling-heavy transactions. With a cleverly set rent pricing policy, it can also solve (4). However, it does this at great expense to the developer experience: the fundamental guarantee that once something is in the state it stays in the state is now gone, and contract developers suddenly have to deal with a large number of new corner cases. Software library developers have to become economists, coming up with pricing schemes for their libraries to ensure that they can pay for their ongoing rent under as wide a set of conditions as possible. Builders of applications that interact with applications have to ensure that not only their application, but also every application that their application depends on, stays alive.
+
+### More complex rent
+
+There are two approaches to solving this problem:
+
+* **Storage rent, exponential rent-to-own edition**. Here, there exists a way to purchase storage so that it actually does last forever, though this costs much more than renting. You can think of it as a scheme where you buy storage, but can then sell it back at a price that starts off equal to nearly 100% of the purchase price but then decays exponentially over time. See EIP here: https://github.com/ethereum/EIPs/issues/87
+* **Storage rent, with user-side resurrection**. Here, contracts that run out of ether to pay rent can get deleted, but anyone can always submit a proof that a contract previously existed at some address and thereby resurrect it. See EIP here: https://github.com/ethereum/EIPs/issues/88
+
+The first proposal has the weakness of added complexity, as well as persistent incentive incompatibility issues (eg. storage that you held for 3 years is cheaper per day than storage that you held for 3 days, despite the fact that they ultimately burden the network equally). The second proposal has the flaw that (i) contracts still need to deal with the possibility that contracts may _temporarily_ be compelled to hibernate if they run out of money, and (ii) if a contract hibernates with state A, then is resurrected, then hibernates again with state B, then one can form a valid proof to resurrect it with A or with B, and an interactive game would be required to detect the more recent resurrection. Hence, it adds high risk and complexity to do properly.
+
+### Second layer rent markets
+
+Suppose that for the reasons above we do not implement in-protocol rent, and instead only allow users to purchase storage at a high price (eg. using the first proposal above to greatly increase the gas cost). Then, there may be users who create contracts with a large number of storage slots, and "rent them out" - anyone can ask the contract to rent out a batch of storage slots for some fee, and for some time they will be given permission to read and write to those slots. Provided the ratio between the cost of filling new storage and the cost of editing existing storage is high enough, there will invariably be an incentive to do this, and this may satisfy many of the goals of in-protocol rent markets.
+
+### Paying for storage in ether rather than gas
+
+Problem (4) above presents a clear rationale for charging for storage in ether, and burning the ether, instead of setting a high gas price. However, this leads to two problems: (i) **how much ether**, and (ii) **how is it paid for?**
+
+For "how much ether", we can ince again think about it in terms of two subproblems: (i) how do we determine the base storage price level, and (ii) does the actual storage price go up or down from the base based on certain factors? For the first problem, one natural response may be "use the average transaction gasprice as a base unit". However, this is exploitable; for example, miners could send either many high-gasprice transactions or many low-gasprice transactions to themselves in order to manipulate the storage base price in either direction. A more sophisticated economic attack would be for miners to enter into contracts for third parties to pay them out of band, at which point miners accept their transactions with a 0 gasprice, once again manipulating the storage base price downwards.
+
+There is one way to fix this, which involves setting a **mandatory gasprice**. There are two ways to implement this. First, one can require transactions to have a minimum gasprice, and then burn these funds instead of sending them to the miner (as otherwise miners wishing to collude with transaction senders to skirt the minimum could simply refund them out-of-band). Second, one can _charge the miner_ of a block some price per unit gas included in the block that the miner produces. This mandatory gasprice could be adjusted, for example via a controller similar to ethereum's [difficulty adjustment algorithm](http://ethereum.stackexchange.com/questions/1880/how-is-the-mining-difficulty-calculated-on-ethereum), to target blocks being 50% full on average. The mandatory gasprice can then be used as a storage base price.
+
+<TODO: some fancy math to show the cost of manipulating the mandatory gasprice based on fee levels and elasticities and the like>
+
+The second sub-problem is essentially one of what the shape is of the supply curve that we offer. Is it horizontal, is it vertical, is it diagonal, somewhere in between? Does the curve change over time, and if so how fast? Alternatively, do storage prices increase the more total storage is being consumed? In the case of transaction fees, this is clearly the case - the supply curve is vertical. In the case of storage, the result of setting a fixed fee is that the supply curve is horizontal, which gives users higher predictability over what fee they will pay at a cost of giving users much lower predictability over how much storage they will have to store.
+
+As a compromise between horizontal and vertical, we can consider a diagonal supply curve - for example, we can set the cost of storage to equal to `2**(total_state_size / block_number * k)`, where `k` is a constant. This effectively sets a soft-target state growth rate, and increases storage costs exponentially the more the total usage exceeds the soft target.
+
+However, this approach has the problem that storage is heavily underused early on, and so it offers very many abnormally cheap storage slots to early users. A more balanced approach is `2**((current_state_size - state_size_1_week_ago) / k)`. This approach strikes a balance between uncertainty over state size and volatility of fees.
+
+### How to pay for it?
+
+There are several approaches here:
+
+1. **Charge the contract directly**. This has the benefit of being simple and intuitive, but at the cost of requiring developers to take additional care to make sure that contracts are topped up. Using the `BALANCE` opcode to determine how much ether to send when sending all of a contract's ether to another address may no longer work, as the contract may later need a bit more ether to fill storage slots.
+2. **Add a second resource parallel to gas**; for the sake of example call it "mana", which would be used to purchase storage slots and space for accounts and contract code. Modify call opcodes to specify both a gas limit and a mana limit. Add an additional opcode, PURCHASE_MANA, which would consume ether and add mana to the current context.
