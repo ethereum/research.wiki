@@ -49,15 +49,28 @@ Here are some approximate statistics for applying a one-dimensional Reed-Solomon
 
 * Size of light client proof (256 KB): 20 branches * (256 bytes + 10 Merkle tree intermediate hashes * 32 bytes per hash) = 11520 bytes
 * Size of light client proof (1 MB): 20 branches * (256 bytes + 12 Merkle tree intermediate hashes * 32 bytes per hash) = 12800 bytes
-* Time spent to encode in C++ (256 KB): 7.5 seconds
-* Time spent to encode in C++ (1 MB): 120 seconds
-* Time spent to verify fraud proof (256 KB): 7.5 seconds
-* Time spent to verify fraud proof (1 MB): 120 seconds
+* Time spent to encode in C++ (256 KB): 2.4 seconds
+* Time spent to encode in C++ (1 MB): 22 seconds
+* Time spent to verify fraud proof (256 KB): 2.4 seconds
+* Time spent to verify fraud proof (1 MB): 22 seconds
 * Size of fraud proof (256 KB): ~256-512 KB
 * Size of fraud proof (1 MB): ~1-2 MB
 
-Note that the computation times do not include optimizations that can make the encoding and proof verification times sub-quadratic; however, 
+The computation times include partial optimizations; ~3/4 of the Lagrange interpolation is sped up to sub-quadratic runtimes using Karatsuba multiplication, though multi-point evaluations are still done in quadratic time; this is because it was found that [sub-quadratic algorithms for multi-point evaluation](http://people.csail.mit.edu/madhu/ST12/scribe/lect06.pdf) are both more difficult to implement and had much higher constant factors, and so it was deemed a less worthwhile tradeoff to implement them. The above runtimes also are done on a single core; all algorithms involved are highly parallelizable and highly GPU-friendly, so further speedups are possible.
 
 One can go further by making the erasure code multidimensional. In a simple Reed-Solomon code, the original data is interpreted as a set of points representing the evaluation of a polynomial at x=0, x=1 ... x=M-1; the process of extending the data involves using Lagrange interpolation to compute the coefficients of the polynomial and then evaluating it at points x=M ... x=N-1. We can improve on this by instead interpreting the data as a square, representing the evaluation of a polynomial at (x=0, y=0) ... (x=sqrt(M)-1, y=sqrt(M)-1). The square can then be extended to a bigger square, going up to (x=2\*sqrt(M)-1, y=2\*sqrt(M)-1). This reduces the computational complexity of computing the proofs as the polynomials involved are lower-degree, and also reduces the size of the fraud proofs.
 
-In such a model, blocks would include Merkle proofs going in both directions: a Merkle tree of Merkle roots of rows, and a Merkle tree of Merkle roots of columns. A light client would randomly select 40 points, and check both availability and consistency (ie. the values are the same in both trees). There would be two types of fraud proofs. First, if any row or column publishes >= M pieces of data, but is malformed, then the original kind of fraud proof above can be reused. Second, if some row and column are both available, and correctly formed, but are inconsistent (ie. provide different values at their intersection), that can form a fraud proof. Third, if some (WLOG) row has some data missing, but most columns are available, then the data for that row can be proven from the Merkle proofs of the columns, the row can be "filled out", and then it can be checked whether or not the Merkle root for the computed row matches the provided Merkle root.
+In such a model, we add some further complexity to the data structures involved. First of all, instead of having a single Merkle root, we now have 4 * sqrt(M) Merkle roots, one for each row and one for each column. Light clients would need to download all of this data as part of a light client proof. For a 1 MB file with 256-byte chunks (ie. 4096 chunks in the original file in a 64x64 shape, so 128x128 in the expanded version), this would consist of 256 32-byte hashes, or 8192 extra bytes in the proof. Additionally, the number of branches required goes up from 20 to 48 to compensate for the fact that the 2D erasure code is more "fragile". On the plus side, the size of a Merkle branch is lower.
+
+A major benefit of this is that the size of a fraud proof is much lower: a fraud proof now consists of M values in a single row or column plus Merkle proofs for these values, and the process of verifying the proof involves "recovering" the missing data from these values, computing the Merkle root, and showing that this does not match the Merkle root provided. Note that the fraud prover has total free choice about whether the Merkle proofs provided come from the Merkle trees for the row or the column; this allows fraud proofs to cover both malformed rows and columns and inconsistencies between the row and column Merkle trees.
+
+We now present the new statistics, still with 256-byte chunks, for 1 MB (4096 chunks) and 4 MB (16384 chunks). Note that these are estimates; the algorithms for doing this in full have not been fully implemented.
+
+* Size of light client proof (1 MB): 48 branches * (256 bytes + 6 Merkle tree intermediate hashes * 32 bytes per hash) + (128 Merkle roots * 32 bytes per hash) = 25600 bytes
+* Size of light client proof (4 MB): 48 branches * (256 bytes + 7 Merkle tree intermediate hashes * 32 bytes per hash) + (256 Merkle roots * 32 bytes per hash) = 31232 bytes
+* Time spent to encode in C++ (1 MB): 7.5 seconds
+* Time spent to encode in C++ (4 MB): 43.45 seconds
+* Time spent to verify fraud proof (1 MB): < 0.01 seconds
+* Time spent to verify fraud proof (4 MB): < 0.01 seconds
+* Maximum size of fraud proof (1 MB): 6 Merkle tree intermediate hashes * 32 bytes per hash * 64 elements = 12288 bytes
+* Maximum size of fraud proof (4 MB): 7 Merkle tree intermediate hashes * 32 bytes per hash * 128 elements = 28672 bytes
