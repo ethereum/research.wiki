@@ -50,9 +50,9 @@ Here are some approximate statistics for applying a one-dimensional Reed-Solomon
 * Size of light client proof (256 KB): 20 branches * (256 bytes + 10 Merkle tree intermediate hashes * 32 bytes per hash) = 11520 bytes
 * Size of light client proof (1 MB): 20 branches * (256 bytes + 12 Merkle tree intermediate hashes * 32 bytes per hash) = 12800 bytes
 * Time spent to encode in C++ (256 KB): 2.4 seconds
-* Time spent to encode in C++ (1 MB): 22 seconds
+* Time spent to encode in C++ (1 MB): 21 seconds
 * Time spent to verify fraud proof (256 KB): 2.4 seconds
-* Time spent to verify fraud proof (1 MB): 22 seconds
+* Time spent to verify fraud proof (1 MB): 21 seconds
 * Size of fraud proof (256 KB): ~256-512 KB
 * Size of fraud proof (1 MB): ~1-2 MB
 
