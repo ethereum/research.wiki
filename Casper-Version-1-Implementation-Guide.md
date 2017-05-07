@@ -23,6 +23,20 @@ A simple fork choice rule implementation is as follows:
 2. For every checkpoint, keep track of the prepares and commits that you receive from the active validator set of that current block. To do this, when you receive a prepare/commit, inspect the prepare/commit to see what epoch and hash it is for, then call `casper.is_in_active_validator_set(i)` where `i` is the validator index specified in the prepare/commit, using the post-state of the checkpoint block in question. If this call returns yes, and if the signature validates, then the prepare/commit is valid for that checkpoint.
 3. Define `score(checkpoint)` as the total size of valid commits for the checkpoint IF the total size of valid prepares is at least 2/3 of that checkpoint's active validator set, otherwise zero.
 4. If, after processing a prepare or commit for some checkpoint CP, you find that its score is greater than the score of the HEAD, then let ANC_CHAIN be the chain of ancestors of the HEAD going back to the common ancestor between CP and HEAD (including the HEAD, but not including the common ancestor itself). If `score(CP) > score(C)` for all C in ANC_CHAIN, then set `HEAD = CP`.
+```
+CHECKPOINT                                                                                                                                                                                                  
+    |                                                                                                                                                                                                       
+   c₁2   HEAD                                                                                                                                                                                               
+    |     |                                                                                                                                                                                                 
+   c₁1   c₀1                                                                                                                                                                                                
+    |     |                                                                                                                                                                                                 
+   c₁0   c₀0                                                                                                                                                                                                
+     \   /                                                                                                                                                                                                  
+       |                                                                                                                                                                                                
+COMMON ANCESTOR                                                                                                                                                                                             
+                                                                                                                                                                                                            
+ANC_CHAIN = [HEAD, c₀1, c₀0]
+```                                                                                                                                                                                                             
 5. If you receive a checkpoint NEW_CP which is a direct child of HEAD, set `HEAD = NEW_CP`.
 6. For each checkpoint, keep track of the proof-of-work longest chain starting from that checkpoint, up to a maximum depth of 99 blocks (eg. for some checkpoint where `block.number = 17200`, keep track of the descendant with the highest block number but ignore any blocks with `block.number >= 17300`.
 
