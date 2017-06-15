@@ -41,6 +41,12 @@ In case (1), the block is valid and the light client can accept it. In case (2),
 
 See [here](https://github.com/ethereum/research/tree/master/erasure_code/ec65536) for sample code implementing all of this logic.
 
+### Isn't this basically the same thing as proofs of retrievability?
+
+Sort of but not quite. [PoR protocols](http://www.arijuels.com/wp-content/uploads/2013/09/BJO09b.pdf) generally work as follows. Alice creates a file, sends it to Bob, and then Bob proves to Alice using some tricks (that usually also involve erasure coding and random sampling) that he still has the file. Sometimes, Bob needs to prove to Carol instead of Alice, and there are some restrictions on what information can be shared between Alice and Carol. These protocols often [involve](http://cseweb.ucsd.edu/~hovav/dist/verstore.pdf) [MACs](https://en.wikipedia.org/wiki/Message_authentication_code) or in more advanced cases various partially homomorphic schemes including [elliptic curves](http://eprint.iacr.org/2013/392.pdf). In all cases, Alice is assumed to be trusted, in the sense that we assume that any "check data" added by Alice was added correctly, that the file actually exists, and that any kind of "public key" given by Alice to Carol was generated correctly.
+
+In our model, the (potential adversary) Bob is themselves the one creating the file. Bob submits some small piece of data (think, the Merkle root of the erasure coded data) to Carol, and Carol is seeking an assurance that the Merkle root actually does represent a piece of data, that it was constructed correctly, and that this data is retrievable. Carol trusts no one except for herself, and the assurance that there exist enough other Carols also making spot checks that between them, they can either find a flaw in the data or they can download the entire file.
+
 ### Optimization
 
 If one uses the simplest kind of Reed-Solomon code, the size of a fraud proof in the above scheme is, unfortunately, equal to the size of the entire erasure code. The fraud proof simply consists of M Merkle proofs; the proof checking algorithm verifies the proofs, then it uses those M chunks to compute the remaining chunks, and it checks whether or not the Merkle root of the full set of chunks is equal to the original Merkle root. If it is not, then the code is malformed.
