@@ -87,6 +87,15 @@ Sort of but not quite. [PoR protocols](http://www.arijuels.com/wp-content/upload
 
 In our model, the (potential adversary) Bob is themselves the one creating the file. Bob submits some small piece of data (think, the Merkle root of the erasure coded data) to Carol, and Carol is seeking an assurance that the Merkle root actually does represent a piece of data, that it was constructed correctly, and that this data is retrievable. Carol trusts no one except for herself, and the assurance that there exist enough other Carols also making spot checks that between them, they can either find a flaw in the data or they can download the entire file.
 
+### What are the challenges in making these proofs _really_ big, like multi-gigabyte?
+
+There are two major challenges.
+
+1. If we simply take the two-dimensional scheme and try to make it higher-dimensional, then the number of intermediate Merkle roots that would go into a light client proof becomes extremely large, and instead of including those Merkle roots directly in the light client proof, we make yet another data availability proof of them, which would then need a much smaller number of Merkle roots.
+2. If the proofs are extremely large, then we cannot rely on a single node making the entire proof. Instead, we would need to rely on some kind of collaborative generation. However, this makes fault identification harder; if row X does not match with column Y or shaft Z, and the two were made by different validators, how do we tell whose fault it is? This is likely solvable, perhaps by having validators point to a "justification" for the row/column/shaft, eg. a bit mask for which existing values they used, which could then be used to deduce which party was at fault, but this adds complexity to the scheme.
+
+Note that both problems can also be solved by switching from fraud proofs to general-purpose zero knowledge proofs, like [SNARKs](https://medium.com/@VitalikButerin/zk-snarks-under-the-hood-b33151a013f6) or [STARKs](https://www.youtube.com/watch?v=HJ9K_o-RRSY). That said, such protocols carry a high load of conceptual complexity, and so are best reserved for when very large data availability proofs become necessary.
+
 ### Can an attacker not circumvent this scheme by releasing a full unavailable block, but then only releasing individual bits of data as clients query for them?
 
 Kind of, but with limitations. Suppose that a block has 4 MB data, and each light client is making 20 queries for 256 bytes each. If, in the entire network, there are less than 820 light clients, then it is indeed the case that the attacker can do such an attack, and trick every light client into believing the block is available when in reality not enough data was published to reconstruct the whole thing (in reality, you need ~1140 light clients to make up for overlap, and more if the erasure code is two-dimensional). Also, if the erasure code is fraudulent, then the fraud may never be discovered.
@@ -97,3 +106,7 @@ Hence, the scheme depends on two **honest minority assumptions**:
 2. There exist enough honest nodes that will generate and forward fraud proofs if they discover that any part of the erasure code is fraudulent
 
 Now, even if there are more than 1140 honest light clients, an attacker _could_ decide to answer the requests of the first 1000 of them, and then stop responding to requests, thereby tricking a few nodes. This can be overcome by sending each request separately through an anonymizing onion routing network, so that an attacker cannot tell which requests came from the same node. Nodes that partially trust each other (ie. trust each other to probably not be sybils) could also gossip to each other if they get a failure on any of their requests, allowing other nodes to try to make that request themselves; this way, if a block is rejected by a large portion of nodes, it would come to be rejected by all nodes.
+
+### That feels a bit more rickety than just having everyone download everything..
+
+Sure, but the payoff is that we get the ability to client-side verify data availability and validity assurances potentially about multi-gigabyte blocks coming in every minute, so the tradeoff is easily worth it.
