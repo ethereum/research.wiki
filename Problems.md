@@ -108,7 +108,7 @@ There are certain patterns that are often used to achieve various goals in crypt
     * http://www.jeffcoleman.ca/state-channels/
     * How do we minimize the vulnerability of challenge-response games and channels to liveness or censorship faults of the underlying blockchain?
 * Escalation games
-* Cross-chain interoperability (see the [R3 interoperability paper]() <todo: add link>)
+* Cross-chain interoperability (see the [R3 interoperability paper (PDF)](r3cev.com/s/Chain-Interoperability-8g6f.pdf) )
     * Relays
     * Hash timelock atomic swaps
 
