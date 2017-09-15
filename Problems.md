@@ -255,7 +255,7 @@ Bitcoin mixing remains an unsolved problem.  As what's possible in Ethereum is a
     - [Solidity](https://github.com/ethereum/solidity/)
     - [Viper](https://github.com/ethereum/viper)
     - [Pact](http://kadena.io/pact/)
-    - [Composing contrats: an adventure in finanial engineering](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/07/contracts-icfp.pdf)
+    - [Composing contracts: an adventure in financial engineering](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/07/contracts-icfp.pdf)
     - [Ivy](https://chain.com/docs/1.1/protocol/papers/blockchain-programs)
     - [Bamboo](https://github.com/pirapira/bamboo)
     - [functional-solidity-language](https://github.com/raineorshine/functional-solidity-language)
