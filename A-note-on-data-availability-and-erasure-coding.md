@@ -101,4 +101,10 @@ Now, even if there are more than 1140 honest light clients, an attacker _could_ 
 
 ### That feels a bit more rickety than just having everyone download everything..
 
-Sure, but the payoff is that we get the ability to client-side verify data availability and validity assurances potentially about multi-gigabyte blocks coming in every minute, so the tradeoff is easily worth it.
+It is imperfect, but do note that if the design is constructed correctly many things have to go wrong at once for the scheme to fail. A well-designed scalable data availability verification scheme would have a randomly selected committed of validators sign off on each piece of data, so both the honest majority model _and_ the honest client minority assumption would need to fail for unavailable data to get through. That said, making sure that the data does not spread so thin that the honest client minority assumption becomes an actual concern is perhaps the main scalability limitation that the scheme does have; even if it works well for gigabyte blocks, it would not work well for petabyte blocks.
+
+### Special thanks to:
+
+* Eli ben Sasson (for discussions on multidimensional codes and proofs of proximity in a different context)
+* Vlad Zamfir (for early feedback and review)
+* Vlad Zamfir, Jeff Coleman (for discussions which led me to appreciate just how hard the data availability problem is and why it's important)
