@@ -266,6 +266,7 @@ Bitcoin mixing remains an unsolved problem.  As what's possible in Ethereum is a
 * Formal Verification of HLLs [15%]
     - [Formal Certification of a Compiler Back-end or: Programming a Compiler with a Proof Assistant](http://gallium.inria.fr/~xleroy/publi/compiler-certif.pdf)
     - [Short Paper: Formal Verification of Smart Contracts](https://www.cs.umd.edu/~aseem/solidetherplas.pdf)
+    - [K Semantics of the Ethereum Virtual Machine (EVM)](https://github.com/kframework/evm-semantics)
 
 * Other programming language techniques to analyse  smart contracts
     - [Oyente, a symbolic execution based analyser for smart contracts](https://github.com/melonproject/oyente)
