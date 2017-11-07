@@ -78,7 +78,7 @@ We start off by making the erasure code multidimensional. In a simple Reed-Solom
 
 We build up a Merkle tree of this plane/cube/hypercube. A [quadtree](https://en.wikipedia.org/wiki/Quadtree) or the N-dimensional generalization could be used for this, but it does not really matter; it's just as fine to use a regular Merkle tree, but simply remember that, for example, index `i * 1024 + j` in the tree represents point `(i, j)` in the plane.
 
-We then add a _proof of proximity_. A proof of proximity consists of a large number of pseudorandomly selected Merkle branches of points in the data that are along rows or columns in the plane (or rows/columns/shafts/beams in the hypercube, or even planes in the hypercube), which probabilistically prove that most of these rows/columns/shafts/beams actually are M-degree polynomials, and therefore that the entire data set is, say, 90% close to some specific M-degree k-dimensional polynomial (that is, 90% of the cells in the data are identical to the evaluation of some specific M-degree k-dimensional polynomial at that particular point).
+We then add a _proof of proximity_. A proof of proximity consists of a large number of pseudorandomly selected Merkle branches of points in the data that are along rows or columns in the plane (or rows/columns/shafts/beams in the hypercube, or even planes in the hypercube), which probabilistically prove that most of these lines actually are M-degree polynomials, and therefore that the entire data set is, say, 90% close to some specific M-degree k-dimensional polynomial (that is, 90% of the cells in the data are identical to the evaluation of some specific M-degree k-dimensional polynomial at that particular point).
 
 We know that it's impossible to be 90% close to two different M-degree k-dimensional polynomials at the same time, for the same reason that two lines can intersect at at most one point, two parabolas at at most two points, etc. Hence, proving 90% proximity to one multidimensional M-degree k-dimensional polynomial proves that the erasure-coded data is not "bivalent"; anyone seeing any portion of the erasure-coded data will either see it as representing some specific dataset D, or see "not enough data"; it's not possible for some to see D and for others to see some different D'.
 
@@ -102,9 +102,3 @@ Now, even if there are more than 1140 honest light clients, an attacker _could_ 
 ### That feels a bit more rickety than just having everyone download everything..
 
 It is imperfect, but do note that if the design is constructed correctly many things have to go wrong at once for the scheme to fail. A well-designed scalable data availability verification scheme would have a randomly selected committed of validators sign off on each piece of data, so both the honest majority model _and_ the honest client minority assumption would need to fail for unavailable data to get through. That said, making sure that the data does not spread so thin that the honest client minority assumption becomes an actual concern is perhaps the main scalability limitation that the scheme does have; even if it works well for gigabyte blocks, it would not work well for petabyte blocks.
-
-### Special thanks to:
-
-* Eli ben Sasson (for discussions on multidimensional codes and proofs of proximity in a different context)
-* Vlad Zamfir (for early feedback and review)
-* Vlad Zamfir, Jeff Coleman (for discussions which led me to appreciate just how hard the data availability problem is and why it's important)
